@@ -1,23 +1,6 @@
 #### Helper Functions for Testing ####
 
 #' @keywords internal
-rpareto <- function(n, alpha, xm) {
-  if (n == 0) {
-    return(numeric(0))
-  }
-  r <- runif(n, 0, 1)
-  return(xm * r^(-1/(alpha)))
-}
-
-#' @keywords internal
-pareto_cdf <- function(x, xmin, alpha) {
-
-  ifelse(x < xmin,
-         0,
-         1-(x/xmin)^(-(alpha)))
-}
-
-#' @keywords internal
 test_est <- function(data=NULL, seed=1, n=2000, alpha=2, xmin=1, kmax=2000, estimator, wshape=0.8, wscale=1) {
 
   set.seed(seed)

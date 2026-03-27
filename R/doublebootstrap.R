@@ -15,7 +15,10 @@
 #' @returns Returns a list containing values for \eqn{\hat \xi^{(1)}} determined through the Hill estimator, and \eqn{M_{(n,k)}}
 #' @keywords internal
 #'
-#' @noRd
+#' @examples
+#'
+#' x <- heavytails:::generate_expbody_partail(n = 5000, alpha = 2.0)
+#' db_est_values <- heavytails:::db_estimators(data = x, k = 10)
 #'
 db_estimators <- function(data, k) {
 
@@ -53,7 +56,11 @@ db_estimators <- function(data, k) {
 #' @returns Returns a vector of squared differences between \eqn{\hat \xi^{(1)}} and \eqn{M_{n,k}}
 #' @keywords internal
 #'
-#' @noRd
+#' @examples
+#'
+#' x <- heavytails:::generate_expbody_partail(n = 5000, alpha = 2.0)
+#' diffs <- heavytails:::find_db_diffs(data = x, k_seq = c(2,100))
+#'
 #'
 find_db_diffs <- function(data, k_seq) {
 
@@ -142,11 +149,19 @@ doublebootstrap <- function(data, n1 = -1, n2 = -1, r = 50, k_max_prop = 0.5, kv
   }
 
   if (!is.numeric(n2) || length(n2)!=1) {
-    stop("`n2` must be a numeric vector.")
+    stop("`n2` must be a numeric scalar.")
   }
 
-  if (all(data <= 0)) {
-    stop("`data` must contain positive values for power-law fitting.")
+  if (!is.numeric(r) || length(r)!=1) {
+    stop("`r` must be numeric scalar.")
+  }
+
+  if (!is.numeric(k_max_prop) || length(k_max_prop) != 1 || k_max_prop <= 0 || k_max_prop >= 1) {
+    stop("`k_max_prop` must be a numeric scalar in (0, 1).")
+  }
+
+  if (!is.numeric(kvalues) || kvalues < 5) {
+    stop("`kvalues` must be numeric and >= 5.")
   }
 
   if (length(data) <= 1 ) {
@@ -164,27 +179,16 @@ doublebootstrap <- function(data, n1 = -1, n2 = -1, r = 50, k_max_prop = 0.5, kv
     stop("`data` must not contain NA values. Please remove NAs, or set na.rm = TRUE in the function call")
   }
 
+  if (all(data <= 0)) {
+    stop("`data` must contain positive values for power-law fitting.")
+  }
+
   if (any(data <= 0)) {
     warning("`data` has negative values. They will be excluded from calculations.")
     data <- data[data > 0]
     if (length(data) <= 5) {
       stop("`data` has length <= 5 after removing non-positive values.")
     }
-  }
-
-  if (!is.numeric(r) || length(r)!=1) {
-    stop("`r` must be numeric scalar.")
-  }
-  if (!is.numeric(k_max_prop) || k_max_prop <= 0 || k_max_prop > 1) {
-    stop("`k_max_prop` must be in (0,1].")
-  }
-
-  if (!is.numeric(kvalues) || kvalues < 5) {
-    stop("`kvalues` must be numeric and >= 5.")
-  }
-
-  if (!is.numeric(k_max_prop) || length(k_max_prop) != 1 || k_max_prop >= 1) {
-    stop("`k_max_prop` must be a numeric scalar, and less than 1 for the double bootstrap formula to be valid")
   }
 
 
@@ -194,27 +198,23 @@ doublebootstrap <- function(data, n1 = -1, n2 = -1, r = 50, k_max_prop = 0.5, kv
   if (n1 == -1) {
     n1 <- floor(n^0.9)
   }
-  if (n2 == -1) {
-    n2 <- floor(n1^2/n)
-  }
 
-  if (n1 != -1 && n1 >= n)
+  if (n1 >= n)
     stop("'n1' must be less than the sample size n.")
-
-  if (n2 != -1 && n2 >= n1)
-    stop("'n2' must be less than n1.")
-
 
   if (n1 <= 5) {
     stop("'n1' must be > 5.")
   }
 
-  if (n2 <= 5) {
-    stop("'n2' must be > 5.")
+  if (n2 == -1) {
+    n2 <- floor(n1^2/n)
   }
 
-  if (n2 < 5) {
-    stop("n2 is too small. Increase sample size 'n'.")
+  if (n2 >= n1)
+    stop("'n2' must be less than n1.")
+
+  if (n2 <= 5) {
+    stop("'n2' must be > 5.")
   }
 
   k_max = floor(n1 * k_max_prop)

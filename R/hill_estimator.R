@@ -4,7 +4,7 @@
 #'
 #' Hill estimator used to calculate the tail index (alpha) of input data.
 #'
-#' \deqn{\hat \alpha_H = \frac{1}{\frac{1}{k} \sum_{i=1}^{k} log(\frac{X_{(i)}}{X_{(k)}})}}
+#' \deqn{\hat \alpha_H = \frac{1}{\frac{1}{k} \sum_{i=1}^{k} log(\frac{X_{(i)}}{X_{(k+1)}})}}
 #'
 #' where \eqn{X_{(1)} \ge X_{(2)} \ge \dots \ge X_{(n)}} are the order statistics
 #' of the data (descending order).
@@ -72,9 +72,9 @@ hill_estimator <- function(data, k, na.rm = FALSE) {
   data <- sort(data, decreasing=T)
 
   Xi <- data[1:k]
-  Xk <- data[k]
+  Xk1 <- data[k+1]
 
-  hill <- 1/(mean(log(Xi)-log(Xk)))
+  hill <- 1/(mean(log(Xi)-log(Xk1)))
 
   return(hill)
 

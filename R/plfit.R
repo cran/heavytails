@@ -59,8 +59,16 @@ plfit <- function(data, kmax=-1, kmin=2, na.rm = FALSE) {
     stop("`data` must be a numeric vector.")
   }
 
-  if (all(data <= 0)) {
-    stop("`data` must contain positive values for power-law fitting.")
+  if (!is.numeric(kmin) || length(kmin) != 1 || kmin < 2) {
+    stop("`kmin` must be a numeric scalar >= 2.")
+  }
+
+  if (!is.numeric(kmax) || length(kmax) != 1) {
+    stop("`kmax` must be a numeric scalar.")
+  }
+
+  if (length(data) <= 1) {
+    stop("`data` must be a vector with length > 1")
   }
 
   if (anyNA(data) && na.rm==TRUE) {
@@ -70,20 +78,20 @@ plfit <- function(data, kmax=-1, kmin=2, na.rm = FALSE) {
     }
   }
 
-  if (!is.numeric(kmin) || length(kmin) != 1 || kmin < 2) {
-    stop("`kmin` must be a numeric scalar >= 2.")
+  if (anyNA(data)) {
+    stop("`data` must not contain NA values. Please remove NAs, or set na.rm = TRUE in the function call")
   }
 
-  if (!is.numeric(kmax) || length(kmax) != 1) {
-    stop("`kmax` must be a numeric scalar.")
+  if (all(data <= 0)) {
+    stop("`data` must contain positive values for power-law fitting.")
   }
-
-  n <- length(data)
 
   if (any(data <= 0)) {
     warning("`data` has negative values. They will be excluded from calculations.")
     data <- data[data > 0]
   }
+
+  n <- length(data)
 
   if (n < 3) {
     stop("Not enough data to fit.")
@@ -93,44 +101,13 @@ plfit <- function(data, kmax=-1, kmin=2, na.rm = FALSE) {
     kmax <- n - 1
   }
 
-  x = sort(data, decreasing=TRUE)
-  alphas <- rep(NA, kmax)
-  ks_distances <- rep(NA, kmax)
-  for (k in (kmin:kmax)) {
-
-    k1 <- k-1
-
-    # We normalize the data to be >= 1 (Eq. 9.17 note 5)
-    # by dividing by xmin (current_xmin, which is X_(k))
-    current_xmin <- x[k]
-    scaled <- x[1:k1]/current_xmin
-
-    log_s <- log(scaled)
-
-    xi_est <- mean(log_s[is.finite(log_s)])
-
-    if (xi_est == 0) {
-      current_alpha <- Inf
-    } else {
-      current_alpha <- 1/xi_est
-    }
-    alphas[k] <- current_alpha
-    ecdf_vals <- (1:k1)/k1
-
-    # Theoretical CDF
-    scaled <- sort(scaled, decreasing=F)
-    theoretical_cdf_vals <- pareto_cdf(scaled, xmin = 1, alpha = current_alpha)
-
-    ks_distances[k] <- max(abs(ecdf_vals-theoretical_cdf_vals))
-  }
-
-  k_hat <- which.min(ks_distances)
+  result <- .ks_xmin_core(data, kmin = kmin, kmax = kmax)
 
   return(list(
-    k_hat = k_hat,
-    alpha_hat = alphas[k_hat],
-    xmin_hat = x[k_hat],
-    ks_distance = ks_distances[k_hat]
+    k_hat = result$k_hat,
+    alpha_hat = result$alpha_hat,
+    xmin_hat = result$xmin_hat,
+    ks_distance = result$ks_distance
   ))
 }
 

@@ -12,16 +12,7 @@
 #' @param data Original dataset
 #'
 #' @returns Negative log-likelihood of the GPD.
-#' @export
-#'
-#' @examples
-#'
-#' x <- rweibull(n=2000, shape = 0.8, scale = 1)
-#' u <- 2 # Threshold
-#' y <- x[x > u] - u
-#' log_lik <- gpd_lg_likelihood(params = c(xi = 0.1, beta = 2), data = y)
-#'
-#'
+#' @keywords internal
 gpd_lg_likelihood <- function(params, data) {
 
   xi <- params[1]
@@ -108,14 +99,16 @@ pot_estimator <- function(data, u, start_xi=0.1, start_beta = NULL, na.rm = FALS
     stop("`u` must be a numeric scalar")
   }
 
-  if (u >= max(data)) {
-    stop("Threshold too high. No excesses possible.")
-  }
-
   if(u <= 0) {
     stop("Threshold u must be positive and within the support of the data")
   }
 
+  if (!is.numeric(start_xi) || length(start_xi) != 1) {
+    stop("`start_xi` must be a numeric scalar.")
+  }
+  if (!is.null(start_beta) && (!is.numeric(start_beta) || length(start_beta) != 1)) {
+    stop("`start_beta` must be a numeric scalar.")
+  }
 
   if (length(data) <= 1 ) {
     stop("`data` must be a vector with length > 1")
@@ -132,11 +125,8 @@ pot_estimator <- function(data, u, start_xi=0.1, start_beta = NULL, na.rm = FALS
     stop("`data` must not contain NA values. Please remove NAs, or set na.rm = TRUE in the function call")
   }
 
-  if (!is.numeric(start_xi) || length(start_xi) != 1) {
-    stop("`start_xi` must be a numeric scalar.")
-  }
-  if (!is.null(start_beta) && (!is.numeric(start_beta) || length(start_beta) != 1)) {
-    stop("`start_beta` must be a numeric scalar.")
+  if (u >= max(data)) {
+    stop("Threshold too high. No excesses possible.")
   }
 
   excesses <- data[data>u]- u

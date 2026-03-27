@@ -22,7 +22,7 @@ A single numeric scalar: Hill estimator calculation of the tail index \eqn{\alph
 Hill estimator used to calculate the tail index (alpha) of input data.
 }
 \details{
-\deqn{\hat \alpha_H = \frac{1}{\frac{1}{k} \sum_{i=1}^{k} log(\frac{X_{(i)}}{X_{(k)}})}}
+\deqn{\hat \alpha_H = \frac{1}{\frac{1}{k} \sum_{i=1}^{k} log(\frac{X_{(i)}}{X_{(k+1)}})}}
 
 where \eqn{X_{(1)} \ge X_{(2)} \ge \dots \ge X_{(n)}} are the order statistics
 of the data (descending order).
